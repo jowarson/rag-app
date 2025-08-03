@@ -2,6 +2,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import httpx
+import os
+import traceback
+
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://host.docker.internal:11434")
 
 app = FastAPI()
 
@@ -30,7 +34,7 @@ async def query_rag(q: Query):
     context = "\n".join(relevant) if relevant else "No relevant documents found."
 
     # Call Ollama (Mistral) locally
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             res = await client.post(
                 "http://host.docker.internal:11434/api/generate",
@@ -43,4 +47,5 @@ async def query_rag(q: Query):
             data = res.json()
             return {"answer": data.get("response", "No response")}
         except Exception as e:
-            return {"answer": f"LLM call failed: {str(e)}"}
+            tb = traceback.format_exc()
+            return {"answer": f"LLM call failed: {str(e)}", "traceback": tb}
