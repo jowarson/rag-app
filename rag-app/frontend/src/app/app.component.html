@@ -1,0 +1,18 @@
+<div style="max-width: 600px; margin: 40px auto; text-align: center;">
+    <h2>Ask the RAG App</h2>
+
+    <input
+            [(ngModel)]="question"
+            placeholder="Type your question"
+            style="width: 100%; padding: 12px; margin-bottom: 20px;"
+    />
+
+    <button (click)="retrieve()" [disabled]="loading" style="padding: 10px 20px;">
+        {{ loading ? 'Retrieving...' : 'Retrieve' }}
+    </button>
+
+    <div *ngIf="answer" style="margin-top: 30px; text-align: left;">
+        <h3>Answer:</h3>
+        <p>{{ answer }}</p>
+    </div>
+</div>
